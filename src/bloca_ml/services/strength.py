@@ -57,5 +57,6 @@ class StrengthModel:
     def predict(self, payload: StrengthPredictionPayload) -> StrengthPredictionResult:
         features = self._pre_process(payload)
         prediction = self._predict(features)
-        logger.info(f"Strength prediction: {prediction:.3f} MPa")
-        return self._post_process(prediction)
+        result = self._post_process(prediction)
+        logger.info(f"Strength prediction: {result.strength_mpa:.3f} MPa")
+        return result

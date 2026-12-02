@@ -1,4 +1,5 @@
 import io
+import threading
 
 import numpy as np
 from ai_edge_litert.interpreter import Interpreter
@@ -15,6 +16,7 @@ class SurfaceModel:
     def __init__(self, model: Interpreter, model_version: str) -> None:
         self._model = model
         self._model_version = model_version
+        self._lock = threading.Lock()
         self._input = model.get_input_details()[0]
         self._output = model.get_output_details()[0]
 
@@ -50,9 +52,10 @@ class SurfaceModel:
 
     def _predict(self, features: np.ndarray) -> np.ndarray:
         logger.debug("Predicting.")
-        self._model.set_tensor(self._input["index"], features)
-        self._model.invoke()
-        return self._model.get_tensor(self._output["index"])
+        with self._lock:
+            self._model.set_tensor(self._input["index"], features)
+            self._model.invoke()
+            return self._model.get_tensor(self._output["index"]).copy()
 
     def predict(self, payload: SurfacePredictionPayload) -> SurfacePredictionResult:
         features = self._pre_process(payload)
