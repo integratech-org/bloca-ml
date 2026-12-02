@@ -26,3 +26,9 @@ class StrengthPredictionPayload(BaseModel):
 
     ldpe_pct: float = Field(ge=0, le=100)
     readings: list[Telemetry] = Field(min_length=1)
+
+
+class SurfacePredictionPayload(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    image: bytes = Field(min_length=1)
